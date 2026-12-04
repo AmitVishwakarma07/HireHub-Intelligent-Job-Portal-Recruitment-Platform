@@ -131,7 +131,15 @@ function JobsPage() {
   const [loading, setLoading] = useState(true);
   const [toast, notify] = useToast();
   const [savedIds, setSavedIds] = useState(new Set());
-  const [form, setForm] = useState({ search: params.get('search') || '', location: params.get('location') || '', category: '', type: '', sort: 'newest' });
+  const [form, setForm] = useState({
+    search: params.get('search') || '',
+    location: params.get('location') || '',
+    category: params.get('category') || '',
+    type: params.get('type') || '',
+    salaryMin: params.get('salaryMin') || '',
+    experience: params.get('experience') || '',
+    sort: params.get('sort') || 'newest',
+  });
   const { user } = useAuth();
   const query = params.toString();
   useEffect(() => {
@@ -164,12 +172,19 @@ function JobsPage() {
     <form className="filter-bar" onSubmit={searchJobs}><label><Search size={17} /><input placeholder="Title, skill, company" value={form.search} onChange={(e) => setForm({ ...form, search: e.target.value })} /></label><label><MapPin size={17} /><input placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></label>
       <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}><option value="">All categories</option>{['Engineering', 'Design', 'Marketing', 'Human Resources', 'Finance', 'Sales'].map((item) => <option key={item}>{item}</option>)}</select>
       <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}><option value="">All job types</option>{['Full-time', 'Part-time', 'Internship', 'Remote', 'Contract'].map((item) => <option key={item}>{item}</option>)}</select>
+      <label className="salary-filter"><span>$</span><input aria-label="Minimum salary" type="number" min="0" placeholder="Min. salary" value={form.salaryMin} onChange={(e) => setForm({ ...form, salaryMin: e.target.value })} /></label>
+      <label className="experience-filter"><BriefcaseBusiness size={16} /><input aria-label="Experience level" placeholder="Experience" value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} /></label>
       <Button type="submit"><Filter size={16} /> Filter</Button>
     </form>
     <div className="listing-toolbar"><span>{loading ? 'Finding your matches…' : `Showing ${jobs.length} of ${pagination.total || 0} opportunities`}</span><label>Sort by <select value={form.sort} onChange={(e) => { setForm({ ...form, sort: e.target.value }); const next = new URLSearchParams(params); next.set('sort', e.target.value); setParams(next); }}><option value="newest">Most recent</option><option value="salary">Salary</option></select></label></div>
     {loading ? <div className="job-grid">{[1, 2, 3].map((id) => <div className="skeleton job-card" key={id} />)}</div> : jobs.length ?
       <div className="job-grid">{jobs.map((job) => <JobCard key={job._id} job={job} saved={savedIds.has(job._id)} onSave={saveJob} />)}</div> :
-      <div className="empty-state"><Search /><h3>No roles match just yet</h3><p>Try a different title, location, or filter.</p><Button variant="secondary" onClick={() => { setForm({ search: '', location: '', category: '', type: '', sort: 'newest' }); setParams({}); }}>Clear filters</Button></div>}
+      <div className="empty-state">
+        <Search />
+        <h3>No roles match just yet</h3>
+        <p>Try a different title, location, or filter.</p>
+        <Button variant="secondary" onClick={() => { setForm({ search: '', location: '', category: '', type: '', salaryMin: '', experience: '', sort: 'newest' }); setParams({}); }}>Clear filters</Button>
+      </div>}
     {pagination.pages > 1 && <div className="pagination"><Button variant="secondary" disabled={pagination.page <= 1} onClick={() => { const next = new URLSearchParams(params); next.set('page', pagination.page - 1); setParams(next); }}>Previous</Button><span>Page {pagination.page} of {pagination.pages}</span><Button variant="secondary" disabled={pagination.page >= pagination.pages} onClick={() => { const next = new URLSearchParams(params); next.set('page', pagination.page + 1); setParams(next); }}>Next</Button></div>}
     {toast && <Toast message={toast} />}
   </section>;
